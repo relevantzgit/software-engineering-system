@@ -4,10 +4,13 @@ description: >-
   Author or review a structured, business-language feature specification, following a
   fixed 14-section template — user-story based, with MoSCoW priorities, Given/When/Then
   acceptance criteria, a lifecycle walk, scope boundaries, a permissions matrix,
-  data/privacy flags, and tracked open questions. Use it when the user asks to write,
-  draft, flesh out, or review a feature specification for a product feature, or asks
-  whether a feature spec is ready to build. Produces a spec that reads for the business
-  rather than the implementation and is ready to hand to a delivery team.
+  data/privacy flags, and tracked open questions. Use when the user asks to write,
+  draft, flesh out, or review a feature specification, feature spec, or requirements
+  document for a product feature, when turning a rough feature idea into user stories
+  with acceptance criteria, or when checking whether a spec is ready to build. Produces
+  a spec that reads for the business rather than the implementation and is ready to
+  hand to a delivery team. Not for API specifications, technical design, architecture,
+  or implementation questions.
 ---
 
 # Feature Spec
@@ -17,6 +20,49 @@ in agreed decisions, structured around user stories, and honest about what is st
 open. The goal is a document a delivery team can pick up and build from — and that a
 product owner can confidently sign off ("verify") because nothing load-bearing is
 missing or unresolved.
+
+## Inputs and output
+
+**Input** — any of these is enough to start:
+- A feature idea, problem statement, or rough notes (even a single sentence).
+- A half-written or existing spec to complete or review.
+- Optional supporting material: decision log, access/role model, designs, sibling specs.
+
+**Output** — one of two things, depending on the request:
+- **Authoring:** a Markdown feature spec in the 14-section template, marked
+  *Draft / Unverified*, with every unresolved item in §13 Open Questions. See
+  [references/example-feature-spec.md](references/example-feature-spec.md) for a
+  complete example.
+- **Reviewing:** a readiness verdict against the §14 Definition of Ready, in this Markdown
+  format:
+
+  ```markdown
+  **Verdict:** Ready / Not ready — <one-sentence reason>
+
+  **Solid:** <what is complete and consistent, by section>
+
+  | # | Section / story | Gap | Blocks a Must story? |
+  |---|---|---|---|
+  | 1 | §5 US-02 | No "something goes wrong" criterion | Yes |
+
+  **Next steps:** <the few changes that would make it ready>
+  ```
+
+**Fill a gap or raise a question?** Fill a gap yourself only when the answer follows
+directly from what the user or an agreed decision already says. Anything that needs a
+business choice (a limit, a price, a role's permission, a privacy call) goes to §13 Open
+Questions with an owner, even when a sensible default seems obvious. If the section still
+needs content, write your proposal marked **⚠ provisional** and point it at that question.
+
+| The input says… | Fill in | Ask (§13) |
+|---|---|---|
+| "Admins can export reports" | Admins: Yes for export (§11) | Whether any other role can export |
+| "Exports are emailed to the user" | A notification row for the email (§10) | How long the download link stays valid |
+| "Export large reports" | A story for exporting a report | The size or row limit (for example 10,000 rows); a limit is a business choice even when one number seems standard |
+| "Customers can delete their account" | A delete story with a confirmation step | How long data is kept after deletion; a privacy call (§8) |
+
+The skill writes and reviews documents only. It does not design the implementation, plan
+releases, or create work-tracker items.
 
 ## When to use this
 
@@ -39,11 +85,37 @@ ratified. Business language keeps the spec reviewable by the people who own the 
 
 ## The template
 
-Use the 14-section structure in [references/feature-spec-template.md](references/feature-spec-template.md).
+Use the 14-section structure in [assets/feature-spec-template.md](assets/feature-spec-template.md):
+§1 Feature Summary · §2 Feature Story · §3 Personas · §4 Scope · §5 User Stories & Acceptance
+Criteria · §6 User Journey & Screens · §7 Business Rules · §8 Information Captured · §9 Messages
+& Errors · §10 Notifications · §11 Who Can Do What · §12 Dependencies & Assumptions · §13 Open
+Questions · §14 Definition of Ready & Done.
 Read it before writing, and copy it as the skeleton — do not invent your own section list,
 because downstream readers rely on finding things where they expect them. If a section
 does not apply, keep the heading and write `N/A — <reason>`; deleting it loses the signal
 that it was considered.
+
+For what a finished draft looks like, read
+[references/example-feature-spec.md](references/example-feature-spec.md): a complete spec
+for a password-reset feature, including provisional entries and open questions. Use it as a
+model of depth and tone, not as content to copy.
+
+### Existing specs that use a different structure
+
+When you are given a spec whose sections differ from the template (other names, order, or
+merged sections):
+
+1. **Map before you edit.** Match each existing section to its template section by content,
+   not by heading. Show the mapping as a short table and note any template section that has
+   no match.
+2. **Keep the author's content.** Move it under the template headings without rewording
+   agreed decisions. Do not drop anything; content with no home goes in §12 Dependencies &
+   Assumptions or §13 Open Questions, with a note saying where it came from.
+3. **Flag conflicts, don't resolve them.** If two parts of the spec disagree (for example,
+   a role allowed an action in the text but not in the permissions table), add an open
+   question naming both locations instead of choosing one.
+4. **When reviewing**, judge readiness against §14 through the mapping, and list the
+   missing template sections as gaps rather than failing the whole spec for its structure.
 
 ## Workflow
 
@@ -200,3 +272,33 @@ destination change; the methodology above is identical.
   guidance; it does not change how this skill or Claude behaves.
 - The skill is **not bundled with, started by, or required by** any MCP server. You configure
   that separately; without it, nothing here depends on an external system.
+
+## Example
+
+A single well-formed user story from §5, with its acceptance criteria:
+
+```markdown
+### US-03 — Reset a forgotten password (Must)
+As a registered customer, I can reset my password from the sign-in screen,
+so that I can regain access without contacting support.
+```
+
+```gherkin
+Scenario: Happy path — reset link received
+  Given a registered customer on the sign-in screen
+  When they request a password reset for their email address
+  Then they receive a reset link that is valid for 30 minutes
+
+Scenario: Something goes wrong — link expired
+  Given a customer whose reset link is older than 30 minutes
+  When they open the link
+  Then they see that the link has expired and can request a new one
+```
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Reviewer asks "how is this built?" | Implementation language crept in | Rewrite in terms of what the user does and sees |
+| Stories keep growing mid-draft | Lifecycle walk (step 2) was skipped | Walk create → use → change → end before freezing §5 |
+| Sign-off stalls | Open questions block Must stories | Resolve or descope them; list owners in §14 |

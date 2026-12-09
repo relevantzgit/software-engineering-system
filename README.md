@@ -17,7 +17,9 @@ When you ask Claude to write, draft, flesh out, or review a **feature specificat
 - ends with a **Definition of Ready** checklist for sign-off.
 
 A copy-ready 14-section template ships in
-[`skills/feature-spec/references/feature-spec-template.md`](skills/feature-spec/references/feature-spec-template.md).
+[`skills/feature-spec/assets/feature-spec-template.md`](skills/feature-spec/assets/feature-spec-template.md),
+with a complete worked example in
+[`skills/feature-spec/references/example-feature-spec.md`](skills/feature-spec/references/example-feature-spec.md).
 
 ## Intended purpose
 
@@ -54,8 +56,10 @@ Everything lives at the repository root (this folder *is* the marketplace):
 └── skills/
     └── feature-spec/
         ├── SKILL.md
+        ├── assets/
+        │   └── feature-spec-template.md
         └── references/
-            └── feature-spec-template.md
+            └── example-feature-spec.md
 ```
 
 > **Names:** the repository **and** the plugin are both named `software-engineering-system`
